@@ -1,0 +1,16 @@
+# Hot reload for the worker in development. See .air.api.toml.
+root = "."
+tmp_dir = "tmp/worker"
+
+[build]
+  cmd = "cd backend && go build -o ../tmp/worker/pagehouse ./cmd/pagehouse"
+  entrypoint = ["./tmp/worker/pagehouse", "worker"]
+  include_ext = ["go", "sql"]
+  exclude_dir = ["tmp", "frontend", "node_modules", "data"]
+  exclude_regex = ["_test\\.go$"]
+  delay = 500
+  send_interrupt = true
+  kill_delay = "35s"
+
+[log]
+  main_only = true

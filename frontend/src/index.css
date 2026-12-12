@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100;
+  }
+}
+
+/* Chapter body rendered from scraped HTML */
+.chapter-body p {
+  margin-bottom: 1em;
+}
+.chapter-body a {
+  text-decoration: underline;
+}
+.chapter-body img {
+  max-width: 100%;
+  margin: 1em auto;
+}

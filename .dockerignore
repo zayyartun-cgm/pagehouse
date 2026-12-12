@@ -1,0 +1,9 @@
+# Build context for the backend image is the repo root.
+.git
+.env
+frontend
+data
+tmp
+bin
+**/node_modules
+**/*.test

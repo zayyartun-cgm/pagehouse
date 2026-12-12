@@ -1,0 +1,17 @@
+# Hot reload for the API in development. Run from the repo root (/app in Docker)
+# so changes in both backend/ and packages/scraper/ trigger a rebuild.
+root = "."
+tmp_dir = "tmp/api"
+
+[build]
+  cmd = "cd backend && go build -o ../tmp/api/pagehouse ./cmd/pagehouse"
+  entrypoint = ["./tmp/api/pagehouse", "api"]
+  include_ext = ["go", "sql"]
+  exclude_dir = ["tmp", "frontend", "node_modules", "data"]
+  exclude_regex = ["_test\\.go$"]
+  delay = 500
+  send_interrupt = true
+  kill_delay = "5s"
+
+[log]
+  main_only = true

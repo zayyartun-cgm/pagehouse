@@ -1,0 +1,21 @@
+# env / secrets
+.env
+
+# go
+tmp/
+*.test
+*.out
+/bin/
+
+# node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# local data
+data/
+
+# os / editors
+.DS_Store
+.idea/
+.vscode/

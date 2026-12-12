@@ -1,0 +1,54 @@
+# Development overrides, merged automatically by `docker compose up`.
+# - backend runs from source with air: rebuilds and restarts on .go/.sql changes
+# - frontend runs the Vite dev server with HMR on :5173
+# - postgres/redis/api ports are exposed to the host for local tools
+
+x-backend-dev: &backend-dev
+  build:
+    target: dev
+  volumes:
+    - ./backend:/app/backend
+    - ./packages/scraper:/app/packages/scraper
+    - gomod:/go/pkg/mod
+    - gocache:/root/.cache/go-build
+  environment:
+    LOG_LEVEL: debug
+
+services:
+  postgres:
+    ports: ["5432:5432"]
+
+  redis:
+    ports: ["6379:6379"]
+
+  migrate:
+    <<: *backend-dev
+    working_dir: /app/backend
+    command: ["go", "run", "./cmd/pagehouse", "migrate"]
+
+  api:
+    <<: *backend-dev
+    command: ["air", "-c", "backend/.air.api.toml"]
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/api/health"]
+      start_period: 60s
+
+  worker:
+    <<: *backend-dev
+    command: ["air", "-c", "backend/.air.worker.toml"]
+
+  frontend:
+    build:
+      target: dev
+    ports: !override
+      - "5173:5173"
+    environment:
+      API_PROXY_TARGET: http://api:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules # keep the container's node_modules
+
+volumes:
+  gomod:
+  gocache:

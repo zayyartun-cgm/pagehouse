@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    name: Go (scraper + backend)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: pagehouse
+          POSTGRES_PASSWORD: pagehouse
+          POSTGRES_DB: pagehouse
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pagehouse"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://pagehouse:pagehouse@localhost:5432/pagehouse?sslmode=disable
+      TEST_REDIS_URL: redis://localhost:6379/15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: |
+            backend/go.sum
+            packages/scraper/go.sum
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l backend packages)
+          if [ -n "$unformatted" ]; then echo "Run gofmt on:"; echo "$unformatted"; exit 1; fi
+      - name: Scraper – vet and test
+        working-directory: packages/scraper
+        run: |
+          go vet ./...
+          go test -race -count=1 ./...
+      - name: Backend – vet and test (with Postgres + Redis)
+        working-directory: backend
+        run: |
+          go vet ./...
+          go test -race -count=1 -p 1 ./...
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    name: Docker images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build backend (prod)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          target: prod
+          tags: pagehouse-backend:ci
+          load: true
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+      - name: Build frontend (prod)
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          target: prod
+          tags: pagehouse-frontend:ci
+          load: true
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+      - name: Smoke test the full stack
+        run: |
+          cat > compose.ci.yml <<'YAML'
+          services:
+            migrate: { image: pagehouse-backend:ci, pull_policy: never }
+            api: { image: pagehouse-backend:ci, pull_policy: never }
+            worker: { image: pagehouse-backend:ci, pull_policy: never }
+            frontend: { image: pagehouse-frontend:ci, pull_policy: never }
+          YAML
+          docker compose -f compose.yml -f compose.ci.yml up -d --no-build --wait --wait-timeout 120
+          curl -fsS http://localhost:8080/api/health
+          curl -fsS http://localhost:8080/api/v1/sources | grep -q "Royal Road"
+          curl -fsS http://localhost:8080/ | grep -q "<title>Pagehouse</title>"
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f compose.yml -f compose.ci.yml logs

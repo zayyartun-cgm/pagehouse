@@ -65,7 +65,7 @@ func TestSources(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &rows); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out, `"Royal Road"`) || !strings.Contains(out, `"Local CLI Test"`) {
+	if !strings.Contains(out, `"NovelPhoenix"`) || !strings.Contains(out, `"Local CLI Test"`) {
 		t.Errorf("sources output missing entries:\n%s", out)
 	}
 }
@@ -104,7 +104,7 @@ func TestErrors(t *testing.T) {
 		{"bogus"},
 		{"info"},
 		{"info", "https://unsupported.test/x"},
-		{"chapter", "-i", "notanumber", "https://www.royalroad.com/fiction/1"},
+		{"chapter", "-i", "notanumber", "https://novelphoenix.net/example.html"},
 	}
 	for _, args := range cases {
 		if _, err := runCLI(t, args...); err == nil {

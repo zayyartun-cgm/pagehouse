@@ -89,8 +89,8 @@ export function installFakeEventSource() {
 
 export const novel = (over: Partial<Novel> = {}): Novel => ({
   id: 1,
-  url: "https://www.royalroad.com/fiction/1/example",
-  source: "Royal Road",
+  url: "https://novelphoenix.net/example-fiction.html",
+  source: "NovelPhoenix",
   title: "Example Fiction",
   author: "Jane Writer",
   cover_url: null,
@@ -130,7 +130,7 @@ export const job = (over: Partial<Job> = {}): Job => ({
   id: "11111111-1111-1111-1111-111111111111",
   kind: "crawl",
   status: "running",
-  url: "https://www.royalroad.com/fiction/1/example",
+  url: "https://novelphoenix.net/example-fiction.html",
   novel_id: null,
   options: {},
   progress: 1,

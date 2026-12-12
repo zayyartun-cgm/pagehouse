@@ -15,7 +15,7 @@ describe("LibraryPage", () => {
 
     const first = await screen.findByRole("link", { name: /Example Fiction/ });
     expect(first).toHaveAttribute("href", "/novels/1");
-    expect(first).toHaveTextContent("2/3 chapters · Royal Road");
+    expect(first).toHaveTextContent("2/3 chapters · NovelPhoenix");
     expect(screen.getByRole("link", { name: /Second/ }).querySelector("img")).toHaveAttribute("src", "https://img.test/c.jpg");
   });
 
@@ -46,7 +46,7 @@ describe("JobsPage", () => {
     expect(screen.getByText("failed")).toBeInTheDocument();
     expect(screen.getByText("EPUB ready")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "novel #4" })).toHaveAttribute("href", "/novels/4");
-    expect(screen.getByText("https://www.royalroad.com/fiction/1/example")).toBeInTheDocument();
+    expect(screen.getByText("https://novelphoenix.net/example-fiction.html")).toBeInTheDocument();
   });
 
   it("shows an empty state", async () => {
@@ -60,14 +60,14 @@ describe("SourcesPage", () => {
   it("lists supported sources", async () => {
     mockFetch({
       "GET /sources": [
-        { name: "Royal Road", language: "en", base_urls: ["https://www.royalroad.com/"], supports_search: true },
+        { name: "NovelPhoenix", language: "en", base_urls: ["https://novelphoenix.net/"], supports_search: true },
         { name: "Other", language: "zh", base_urls: ["https://other.test/"], supports_search: false },
       ],
     });
     renderWithProviders(<SourcesPage />);
 
-    expect(await screen.findByRole("cell", { name: "Royal Road" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "https://www.royalroad.com/" })).toHaveAttribute("href", "https://www.royalroad.com/");
+    expect(await screen.findByRole("cell", { name: "NovelPhoenix" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "https://novelphoenix.net/" })).toHaveAttribute("href", "https://novelphoenix.net/");
     expect(screen.getByRole("cell", { name: "Yes" })).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "—" })).toBeInTheDocument();
   });

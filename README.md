@@ -56,11 +56,12 @@ start.
 Try it: open the frontend, paste a novel URL from a supported site, set **Max chapters** to
 something small like `3`, and click **Crawl**.
 
-> **Note:** the bundled example source, Royal Road, currently answers automated requests with
-> HTTP 403, so a crawl from it fails with that error on the Jobs page. The source still serves as
-> the template. Its parsers are covered by offline tests, and the full crawl → read → EPUB
-> pipeline is covered by an integration test against a local test site (see below). Add a source
-> for a site that allows crawling to try it live.
+The bundled source is [NovelPhoenix](https://novelphoenix.net). For example, paste
+`https://novelphoenix.net/corpse-retriever.html`. Any novel, chapter or chapter-list URL on the
+site works.
+
+> **Note:** use **novelphoenix.net**. The novelphoenix.com domain sits behind Cloudflare bot
+> protection and answers automated requests with HTTP 403, so it is not supported.
 
 Run `make help` to list every shortcut.
 
@@ -138,9 +139,9 @@ pagehouse/
 │       └── sources/
 │           ├── all/all.go      # blank-imports every language package
 │           └── en/
-│               ├── royalroad.go        # example source / template
-│               ├── royalroad_test.go   # offline tests against testdata/
-│               └── testdata/           # saved HTML pages
+│               ├── novelphoenix.go        # NovelPhoenix source / template
+│               ├── novelphoenix_test.go   # offline tests against testdata/ and a fake site
+│               └── testdata/              # trimmed copies of the site's pages
 │
 ├── backend/                    # Go module: pagehouse/backend
 │   ├── Dockerfile              # targets: dev (Go + air) and prod (distroless); context = repo root
@@ -189,7 +190,7 @@ In dev, `./backend`, `./packages/scraper` and `./frontend` are bind-mounted into
 | Run frontend tests                   | `cd frontend && npm test`                           |
 | Run unit tests (local Go)            | `make go-test`                                      |
 | `go vet` both modules                | `make lint`                                         |
-| Try a source without the app         | `make scrape url=https://www.royalroad.com/fiction/...` |
+| Try a source without the app         | `make scrape url=https://novelphoenix.net/corpse-retriever.html` |
 | Create a migration                   | `make migration n=add_reading_progress`             |
 | Apply migrations                     | `make migrate` (also automatic on `make dev`)       |
 | Shell / psql                         | `make shell` / `make psql`                          |
@@ -207,7 +208,7 @@ In dev, `./backend`, `./packages/scraper` and `./frontend` are bind-mounted into
 **Go unit tests** need nothing running. They cover:
 
 - scraper core: HTTP client retries, `Retry-After`, per-host limits, charset decoding; registry; HTML sanitizing
-- the Royal Road parsers against saved HTML, and the `scrape` CLI against a local `httptest` site
+- the NovelPhoenix source against trimmed copies of its pages, including the paginated chapter list (served by a fake site), and the `scrape` CLI against a local `httptest` site
 - config, the EPUB writer, API routing, validation and CORS, worker helpers
 
 **Go integration tests** are skipped unless their environment variables are set:
@@ -354,13 +355,14 @@ For a new language package, for example `sources/zh`, also add a blank import of
 **2. Implement the optional interfaces when a site needs more than one page:**
 
 - `scraper.NovelFetcher` (`FetchNovel(ctx, client, url)`): for a paginated table of contents, or
-  chapters loaded from a JSON endpoint. Use the given `*scraper.Client` so rate limiting still
-  applies.
+  chapters loaded from a JSON endpoint (NovelPhoenix does both). Use the given `*scraper.Client`
+  so rate limiting still applies.
 - `scraper.Searcher` (`Search(ctx, client, query)`): if the site has search. It then shows as
   searchable on the Sources page.
 
 **3. Add an offline test.** Save the site's HTML into `testdata/` and assert on `ParseNovel` /
-`ParseChapter` (see `royalroad_test.go`). When a site changes its layout, refresh the fixture
+`ParseChapter` (see `novelphoenix_test.go`). Replace the story text in fixtures with
+placeholder text, since the repository is public. When a site changes its layout, refresh the fixture
 and fix the selectors.
 
 **4. Try it against the live site:**

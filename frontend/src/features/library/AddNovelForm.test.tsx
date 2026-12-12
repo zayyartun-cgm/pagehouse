@@ -13,12 +13,12 @@ describe("AddNovelForm", () => {
     renderWithProviders(<AddNovelForm />);
 
     const url = screen.getByPlaceholderText(/paste a novel url/i);
-    await user.type(url, "https://www.royalroad.com/fiction/1/x");
+    await user.type(url, "https://novelphoenix.net/example.html");
     await user.type(screen.getByPlaceholderText("Max chapters"), "3");
     await user.click(screen.getByRole("button", { name: "Crawl" }));
 
     expect(JSON.parse(fetch.mock.calls[0][1]!.body as string)).toEqual({
-      url: "https://www.royalroad.com/fiction/1/x",
+      url: "https://novelphoenix.net/example.html",
       max_chapters: 3,
     });
     expect(await screen.findByText("Connecting…")).toBeInTheDocument();

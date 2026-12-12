@@ -18,7 +18,7 @@ func TestWrite(t *testing.T) {
 		Author:     "Jane Writer",
 		Language:   "en",
 		Synopsis:   "Line one.\n\nLine two.",
-		SourceURL:  "https://www.royalroad.com/fiction/1/example",
+		SourceURL:  "https://novelphoenix.net/example-fiction.html",
 		Chapters: []Chapter{
 			{Index: 1, Title: "Prologue", HTML: "<p>The sky was red.</p>"},
 			// Not valid XML as-is: unclosed <br>, &nbsp;, bare <img>.

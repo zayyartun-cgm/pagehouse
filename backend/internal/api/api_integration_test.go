@@ -56,8 +56,8 @@ func setup(t *testing.T) *env {
 	testdb.DeleteJobs(t, pool, &e.jobIDs)
 
 	// Seed a novel with 3 chapters, 2 downloaded.
-	url := fmt.Sprintf("https://www.royalroad.com/fiction/%d/api-test", time.Now().UnixNano())
-	info := &scraper.Novel{URL: url, Source: "Royal Road", Title: "API Test Novel", Author: "Tester", Language: "en"}
+	url := fmt.Sprintf("https://novelphoenix.net/api-test-%d.html", time.Now().UnixNano())
+	info := &scraper.Novel{URL: url, Source: "NovelPhoenix", Title: "API Test Novel", Author: "Tester", Language: "en"}
 	for i := 1; i <= 3; i++ {
 		info.Chapters = append(info.Chapters, scraper.ChapterRef{Index: i, Title: fmt.Sprintf("Ch %d", i), URL: fmt.Sprintf("%s/c/%d", url, i)})
 	}
@@ -191,7 +191,7 @@ func TestJobEndpoints(t *testing.T) {
 	e := setup(t)
 
 	var job store.Job
-	e.call(http.MethodPost, "/api/v1/jobs", `{"url":"https://www.royalroad.com/fiction/1/x","max_chapters":3}`, http.StatusAccepted, &job)
+	e.call(http.MethodPost, "/api/v1/jobs", `{"url":"https://novelphoenix.net/example.html","max_chapters":3}`, http.StatusAccepted, &job)
 	e.jobIDs = append(e.jobIDs, job.ID)
 	if job.Kind != store.KindCrawl || job.Status != store.StatusQueued || job.Options["max_chapters"] != float64(3) {
 		t.Errorf("crawl job = %+v", job)

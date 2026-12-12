@@ -25,7 +25,7 @@ export default function AddNovelForm() {
           required
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="Paste a novel URL, e.g. https://www.royalroad.com/fiction/…"
+          placeholder="Paste a novel URL, e.g. https://novelphoenix.net/corpse-retriever.html"
           className="flex-1 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm dark:border-stone-700 dark:bg-stone-900"
         />
         <input

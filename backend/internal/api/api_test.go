@@ -48,7 +48,7 @@ func TestOpenAPISpecListsRoutes(t *testing.T) {
 
 func TestSources(t *testing.T) {
 	rec := do(t, newTestHandler(), http.MethodGet, "/api/v1/sources", "")
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"name":"Royal Road"`) {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"name":"NovelPhoenix"`) {
 		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body)
 	}
 }
@@ -57,7 +57,7 @@ func TestCrawlValidation(t *testing.T) {
 	h := newTestHandler()
 	cases := []struct{ name, body, detail string }{
 		{"unsupported site", `{"url":"https://example.com/novel/1"}`, "No source supports this URL"},
-		{"max_chapters below 1", `{"url":"https://www.royalroad.com/fiction/1","max_chapters":0}`, "validation failed"},
+		{"max_chapters below 1", `{"url":"https://novelphoenix.net/example.html","max_chapters":0}`, "validation failed"},
 		{"missing url", `{}`, "validation failed"},
 	}
 	for _, tc := range cases {
